@@ -136,5 +136,6 @@ Qual parte desse código você gostaria de destrinchar primeiro — como funcion
 ## Equipes
 
 | Linguagem | Time | Repositório |
-| --- | --- | --- |
-| Elixir | Fábio Hudson Gomes de Souza (composição da equipe a confirmar) | [github](https://github.com/hudy1717/2026-2-Bimestre-2-Avaliacao-2) |
+| --------- | ---- | ----------- |
+| C++       | Artur Lima Melo<br>Arthur Vinicius Barreto Demetrio<br>Caio Lucas Alves de Oliveira            | [github](https://github.com/ArturLimaMelo/2026-2-Bimestre-1-Atividade-3) |
+| Elixir    | Fábio Hudson Gomes de Souza (composição da equipe a confirmar) | [github](https://github.com/hudy1717/2026-2-Bimestre-2-Avaliacao-2) |
