@@ -343,7 +343,7 @@ Ao final, o programa mostra quantos itens foram consumidos e quantos ainda exist
 
 ---
 
-## 4.3 Parte 2 — Jadson De Medeiros: leitores e escritores
+## 4.3 Parte 2 — Arkangelo Maycon: leitores e escritores
 
 Arquivo: `src/problems/readersWriters.ts`
 
