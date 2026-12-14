@@ -224,7 +224,7 @@ A liberação é essencial: sem ela, outras tarefas poderiam permanecer aguardan
 
 ---
 
-## 4.2 Parte 2 — Jadson De Medeiros: produtor e consumidor
+## 4.2 Parte 2 — Luiz Rodrigues: produtor e consumidor
 
 Arquivo: `src/problems/producerConsumer.ts`
 
