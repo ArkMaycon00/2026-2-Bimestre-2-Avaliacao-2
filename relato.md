@@ -150,7 +150,7 @@ A função `randomBetween()` gera um número inteiro dentro do intervalo informa
 
 ## 4. Implementação dos problemas
 
-## 4.1 Parte 1 — Luiz Rodrigues: jantar dos filósofos
+## 4.1 — Luiz Rodrigues: jantar dos filósofos
 
 Arquivo: `src/problems/diningPhilosophers.ts`
 
@@ -224,7 +224,7 @@ A liberação é essencial: sem ela, outras tarefas poderiam permanecer aguardan
 
 ---
 
-## 4.2 Parte 2 — Luiz Rodrigues: produtor e consumidor
+## 4.2 — Luiz Rodrigues: produtor e consumidor
 
 Arquivo: `src/problems/producerConsumer.ts`
 
@@ -343,7 +343,7 @@ Ao final, o programa mostra quantos itens foram consumidos e quantos ainda exist
 
 ---
 
-## 4.3 Parte 2 — Arkangelo Maycon: leitores e escritores
+## 4.3 — Arkangelo Maycon: leitores e escritores
 
 Arquivo: `src/problems/readersWriters.ts`
 
@@ -450,7 +450,7 @@ Ao final, o valor compartilhado é exibido. Como existem dois escritores e cada 
 
 ---
 
-## 4.4 Parte 3 — Arkângelo Maycon: barbeiro dorminhoco
+## 4.4 — Arkângelo Maycon: barbeiro dorminhoco
 
 Arquivo: `src/problems/sleepingBarber.ts`
 
