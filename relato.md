@@ -599,11 +599,9 @@ Os semáforos `barberReady` e `completed` são compartilhados por todos os clien
 
 ---
 
-<<<<<<< HEAD
 ## 5. Organização, Docker e execução do projeto
 
 O projeto separa os mecanismos reutilizáveis das quatro simulações. Essa organização evita repetir a implementação de mutex e semáforo em cada arquivo e facilita a manutenção.
-
 
 ### 5.1 Por que utilizar Docker
 
@@ -713,12 +711,6 @@ docker compose down
 
 **Observação sobre o estado da configuração:** os arquivos `Dockerfile`, `compose.yaml` e `.dockerignore` fazem parte desta versão organizada do projeto. A configuração documenta como construir e executar a aplicação em contêiner; a execução real dos comandos depende de o Docker estar instalado e ativo no computador utilizado para os testes.
 
-=======
-## 5. Organização e execução do projeto
-
-O projeto separa os mecanismos reutilizáveis das quatro simulações. Essa organização evita repetir a implementação de mutex e semáforo em cada arquivo e facilita a manutenção.
-
->>>>>>> 33001f4329e2a7a158a786bf2fd8094302551352
 | Arquivo | Responsabilidade |
 |---|---|
 | `src/core/synchronization.ts` | Implementa mutex, semáforo e funções auxiliares. |
@@ -727,12 +719,9 @@ O projeto separa os mecanismos reutilizáveis das quatro simulações. Essa orga
 | `src/problems/readersWriters.ts` | Implementa leitores e escritores. |
 | `src/problems/sleepingBarber.ts` | Implementa o barbeiro dorminhoco. |
 | `src/index.ts` | Permite iniciar os cenários. |
-<<<<<<< HEAD
 | `Dockerfile` | Define a imagem e o comando padrão da aplicação. |
 | `compose.yaml` | Facilita construir e iniciar o contêiner. |
 | `.dockerignore` | Exclui arquivos desnecessários do contexto Docker. |
-=======
->>>>>>> 33001f4329e2a7a158a786bf2fd8094302551352
 
 Para instalar as dependências e executar o projeto:
 
@@ -758,7 +747,6 @@ npm run check
 
 A configuração utiliza `strict: true`, ativando verificações mais rigorosas de tipos durante a compilação.
 
-<<<<<<< HEAD
 Além da execução diretamente pelo Node.js, o projeto pode ser executado em um contêiner Docker, conforme as configurações descritas na seção 5.
 
 ## 6. Considerações finais
@@ -770,19 +758,6 @@ Os testes permitem observar que a ordem das mensagens pode variar devido aos int
 É importante destacar que o projeto utiliza concorrência assíncrona no Node.js, dentro de um único processo. Isso não equivale à execução paralela de threads nativas em múltiplos núcleos. O objetivo é demonstrar a coordenação entre tarefas assíncronas que compartilham recursos.
 
 ## 7. Referências
-
-=======
-## 6. Considerações finais
-
-A implementação permitiu comparar diferentes estratégias de sincronização em quatro cenários. O uso de TypeScript acrescentou tipagem estática, enquanto as Promises e os mecanismos implementados no projeto organizaram a espera e a liberação de recursos.
-
-Os testes permitem observar que a ordem das mensagens pode variar devido aos intervalos aleatórios. Mesmo assim, cada cenário mantém suas regras de acesso por meio dos semáforos e mutexes.
-
-É importante destacar que o projeto utiliza concorrência assíncrona no Node.js, dentro de um único processo. Isso não equivale à execução paralela de threads nativas em múltiplos núcleos. O objetivo é demonstrar a coordenação entre tarefas assíncronas que compartilham recursos.
-
-## 7. Referências
-
->>>>>>> 33001f4329e2a7a158a786bf2fd8094302551352
 - REPOSITÓRIO DA ATIVIDADE. **Atividade 2.2 — Problemas clássicos de concorrência**. Disponível em: https://github.com/sistemas-operacionais/2026-2-Bimestre-2-Avaliacao-2. Acesso em: 14 dez. 2026.
 - MICROSOFT. **TypeScript Documentation**. Disponível em: https://www.typescriptlang.org/docs/. Acesso em: 14 dez. 2026.
 - OPENJS FOUNDATION. **Node.js Documentation**. Disponível em: https://nodejs.org/docs/latest/api/. Acesso em: 14 dez. 2026.
