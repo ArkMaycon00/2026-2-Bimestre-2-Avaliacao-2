@@ -603,6 +603,7 @@ Os semáforos `barberReady` e `completed` são compartilhados por todos os clien
 
 O projeto separa os mecanismos reutilizáveis das quatro simulações. Essa organização evita repetir a implementação de mutex e semáforo em cada arquivo e facilita a manutenção.
 
+
 ### 5.1 Por que utilizar Docker
 
 O Docker permite empacotar a aplicação e o ambiente necessário para executá-la em um contêiner. Dessa forma, a execução não depende diretamente da versão do Node.js instalada no computador de cada integrante. O projeto define a imagem do Node.js, instala as dependências e executa os mesmos comandos dentro de um ambiente padronizado.
@@ -758,6 +759,7 @@ Os testes permitem observar que a ordem das mensagens pode variar devido aos int
 É importante destacar que o projeto utiliza concorrência assíncrona no Node.js, dentro de um único processo. Isso não equivale à execução paralela de threads nativas em múltiplos núcleos. O objetivo é demonstrar a coordenação entre tarefas assíncronas que compartilham recursos.
 
 ## 7. Referências
+
 - REPOSITÓRIO DA ATIVIDADE. **Atividade 2.2 — Problemas clássicos de concorrência**. Disponível em: https://github.com/sistemas-operacionais/2026-2-Bimestre-2-Avaliacao-2. Acesso em: 14 dez. 2026.
 - MICROSOFT. **TypeScript Documentation**. Disponível em: https://www.typescriptlang.org/docs/. Acesso em: 14 dez. 2026.
 - OPENJS FOUNDATION. **Node.js Documentation**. Disponível em: https://nodejs.org/docs/latest/api/. Acesso em: 14 dez. 2026.

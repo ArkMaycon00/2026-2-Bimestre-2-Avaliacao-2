@@ -72,3 +72,26 @@ Consulte [Equipes/README.md](Equipes/README.md).
 ## Referência
 
 Repositório-base da atividade: https://github.com/sistemas-operacionais/2026-2-Bimestre-2-Avaliacao-2
+
+
+## Execução com Docker
+
+Com o Docker instalado e em execução, construa a imagem e execute os quatro cenários:
+
+```bash
+docker compose up --build
+```
+
+Para executar apenas um cenário:
+
+```bash
+docker compose run --rm concorrencia-typescript npm run leitores-escritores
+```
+
+Para verificar os tipos dentro do contêiner:
+
+```bash
+docker compose run --rm concorrencia-typescript npm run check
+```
+
+O `Dockerfile` define a imagem Node.js e o comando padrão. O `compose.yaml` facilita a inicialização, enquanto `.dockerignore` exclui arquivos locais que não precisam fazer parte da imagem.
