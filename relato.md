@@ -32,7 +32,9 @@ export class Semaphore {
 
   constructor(initialPermits: number) {
     if (!Number.isInteger(initialPermits) || initialPermits < 0) {
-      throw new Error("A quantidade inicial de permissões deve ser um inteiro não negativo.");
+      throw new Error(
+        "A quantidade inicial de permissões deve ser um inteiro não negativo.",
+      );
     }
     this.permits = initialPermits;
   }
@@ -303,10 +305,13 @@ const consumer = async (id: number): Promise<void> => {
     await full.acquire();
     const item = await mutex.runExclusive(() => {
       const value = buffer.shift();
-      if (value === undefined) throw new Error("Invariante violada: buffer vazio após adquirir item.");
+      if (value === undefined)
+        throw new Error("Invariante violada: buffer vazio após adquirir item.");
       if (value !== stop) {
         consumed += 1;
-        console.log(`Consumidor ${id} retirou ${value}. Buffer: [${buffer.join(", ")}]`);
+        console.log(
+          `Consumidor ${id} retirou ${value}. Buffer: [${buffer.join(", ")}]`,
+        );
       }
       return value;
     });
@@ -332,7 +337,9 @@ Quando o consumidor retira o marcador `-1`, o `break` encerra seu laço. Caso te
 ```typescript
 // Dois consumidores recebem um marcador de encerramento cada.
 await Promise.all([producer(), consumer(1), consumer(2)]);
-console.log(`Consumo finalizado: ${consumed} itens processados; buffer com ${buffer.length} item(ns).\n`);
+console.log(
+  `Consumo finalizado: ${consumed} itens processados; buffer com ${buffer.length} item(ns).\n`,
+);
 ```
 
 **Explicação**
@@ -420,7 +427,9 @@ const writer = async (id: number): Promise<void> => {
     await turnstile.acquire();
     await resource.acquire();
     sharedValue += 1;
-    console.log(`Escritor ${id} atualizou o valor compartilhado para ${sharedValue}.`);
+    console.log(
+      `Escritor ${id} atualizou o valor compartilhado para ${sharedValue}.`,
+    );
     await sleep(randomBetween(70, 130));
     resource.release();
     turnstile.release();
@@ -502,7 +511,9 @@ A verificação de `undefined` evita que o código tente atender um valor inexis
 ### Atendimento e sinalização
 
 ```typescript
-console.log(`Barbeiro chamou o cliente ${client}. Cadeiras ocupadas: ${waitingRoom.length}/${waitingChairs}.`);
+console.log(
+  `Barbeiro chamou o cliente ${client}. Cadeiras ocupadas: ${waitingRoom.length}/${waitingChairs}.`,
+);
 barberReady.release();
 console.log(`Barbeiro está atendendo o cliente ${client}.`);
 await sleep(randomBetween(100, 190));
@@ -538,7 +549,9 @@ Antes de chegar à barbearia, cada cliente aguarda um intervalo aleatório. Isso
 const accepted = await mutex.runExclusive(() => {
   if (waitingRoom.length >= waitingChairs) return false;
   waitingRoom.push(id);
-  console.log(`Cliente ${id} sentou. Esperando: ${waitingRoom.length}/${waitingChairs}.`);
+  console.log(
+    `Cliente ${id} sentou. Esperando: ${waitingRoom.length}/${waitingChairs}.`,
+  );
   return true;
 });
 ```
@@ -602,7 +615,6 @@ Os semáforos `barberReady` e `completed` são compartilhados por todos os clien
 ## 5. Organização, Docker e execução do projeto
 
 O projeto separa os mecanismos reutilizáveis das quatro simulações. Essa organização evita repetir a implementação de mutex e semáforo em cada arquivo e facilita a manutenção.
-
 
 ### 5.1 Por que utilizar Docker
 
@@ -712,17 +724,17 @@ docker compose down
 
 **Observação sobre o estado da configuração:** os arquivos `Dockerfile`, `compose.yaml` e `.dockerignore` fazem parte desta versão organizada do projeto. A configuração documenta como construir e executar a aplicação em contêiner; a execução real dos comandos depende de o Docker estar instalado e ativo no computador utilizado para os testes.
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `src/core/synchronization.ts` | Implementa mutex, semáforo e funções auxiliares. |
-| `src/problems/diningPhilosophers.ts` | Implementa o jantar dos filósofos. |
-| `src/problems/producerConsumer.ts` | Implementa produtor e consumidor. |
-| `src/problems/readersWriters.ts` | Implementa leitores e escritores. |
-| `src/problems/sleepingBarber.ts` | Implementa o barbeiro dorminhoco. |
-| `src/index.ts` | Permite iniciar os cenários. |
-| `Dockerfile` | Define a imagem e o comando padrão da aplicação. |
-| `compose.yaml` | Facilita construir e iniciar o contêiner. |
-| `.dockerignore` | Exclui arquivos desnecessários do contexto Docker. |
+| Arquivo                              | Responsabilidade                                   |
+| ------------------------------------ | -------------------------------------------------- |
+| `src/core/synchronization.ts`        | Implementa mutex, semáforo e funções auxiliares.   |
+| `src/problems/diningPhilosophers.ts` | Implementa o jantar dos filósofos.                 |
+| `src/problems/producerConsumer.ts`   | Implementa produtor e consumidor.                  |
+| `src/problems/readersWriters.ts`     | Implementa leitores e escritores.                  |
+| `src/problems/sleepingBarber.ts`     | Implementa o barbeiro dorminhoco.                  |
+| `src/index.ts`                       | Permite iniciar os cenários.                       |
+| `Dockerfile`                         | Define a imagem e o comando padrão da aplicação.   |
+| `compose.yaml`                       | Facilita construir e iniciar o contêiner.          |
+| `.dockerignore`                      | Exclui arquivos desnecessários do contexto Docker. |
 
 Para instalar as dependências e executar o projeto:
 
@@ -760,6 +772,7 @@ Os testes permitem observar que a ordem das mensagens pode variar devido aos int
 
 ## 7. Referências
 
+- VÍDEO COM TESTES: https://youtu.be/kGFwrqa7r10?si=xRSQX4I5jIsOoHfE
 - REPOSITÓRIO DA ATIVIDADE. **Atividade 2.2 — Problemas clássicos de concorrência**. Disponível em: https://github.com/sistemas-operacionais/2026-2-Bimestre-2-Avaliacao-2. Acesso em: 14 dez. 2026.
 - MICROSOFT. **TypeScript Documentation**. Disponível em: https://www.typescriptlang.org/docs/. Acesso em: 14 dez. 2026.
 - OPENJS FOUNDATION. **Node.js Documentation**. Disponível em: https://nodejs.org/docs/latest/api/. Acesso em: 14 dez. 2026.
