@@ -27,18 +27,21 @@ Trecho do código:
 
 ```typescript
 export class Semaphore {
-  private permits: number;
-  private readonly waiters: Array<() => void> = [];
+  // private: só a própria classe mexe aqui
+  private permits: number; // Guarda quantas permissões/vagas estão livres agora
+
+  // readonly: impede trocar a lista inteira por outra, mas permite dar push() e shift()
+  private readonly waiters: Array<() => void> = []; // Fila de funções (resolve) esperando vaga
 
   constructor(initialPermits: number) {
+    // Valida se é inteiro e >= 0 (não aceita negativo nem número quebrado)
     if (!Number.isInteger(initialPermits) || initialPermits < 0) {
       throw new Error(
         "A quantidade inicial de permissões deve ser um inteiro não negativo.",
       );
     }
-    this.permits = initialPermits;
+    this.permits = initialPermits; // Define a quantidade inicial de fichas
   }
-}
 ```
 
 **Explicação**
@@ -53,12 +56,14 @@ O método de aquisição é:
 
 ```typescript
 acquire(): Promise<void> {
-  if (this.permits > 0) {
-    this.permits -= 1;
-    return Promise.resolve();
+    if (this.permits > 0) {
+      this.permits -= 1; // Tem vaga livre: gasta 1 permissão
+      return Promise.resolve(); // Libera a tarefa imediatamente
+    }
+    // Sem vaga: cria uma Promise pausada e guarda o 'resolve' dela na fila waiters.
+    // A tarefa espera aqui SEM travar o event loop do Node.js.
+    return new Promise<void>((resolve) => this.waiters.push(resolve));
   }
-  return new Promise<void>((resolve) => this.waiters.push(resolve));
-}
 ```
 
 **Explicação**
@@ -71,10 +76,10 @@ A liberação é feita por:
 
 ```typescript
 release(): void {
-  const next = this.waiters.shift();
-  if (next) next();
-  else this.permits += 1;
-}
+    const next = this.waiters.shift(); // Tira a primeira tarefa que estava na fila de espera
+    if (next) next(); // Se tinha alguém esperando, chama resolve() para acordar ela
+    else this.permits += 1; // Se a fila estava vazia, devolve 1 permissão para o contador
+  }
 ```
 
 **Explicação**
@@ -89,18 +94,20 @@ Trecho do código:
 
 ```typescript
 export class Mutex {
+  // Mutex nada mais é que um Semáforo com 1 única permissão (só 1 entra por vez)
   private readonly semaphore = new Semaphore(1);
 
   async acquire(): Promise<() => void> {
-    await this.semaphore.acquire();
-    let released = false;
+    await this.semaphore.acquire(); // Pega a única permissão (ou espera liberar)
+    let released = false; // Flag de segurança para evitar liberar duas vezes
+
+    // Devolve a função de destravar
     return () => {
-      if (released) throw new Error("Mutex liberado mais de uma vez.");
+      if (released) throw new Error("Mutex liberado mais de uma vez."); // Erro se tentar soltar 2x
       released = true;
-      this.semaphore.release();
+      this.semaphore.release(); // Devolve a permissão para o próximo da fila
     };
   }
-}
 ```
 
 **Explicação**
@@ -112,16 +119,17 @@ O método `acquire()` aguarda a permissão do semáforo e devolve uma função d
 Para facilitar o uso, a classe também possui:
 
 ```typescript
-async runExclusive<T>(
-  operation: () => T | Promise<T>
-): Promise<T> {
-  const release = await this.acquire();
-  try {
-    return await operation();
-  } finally {
-    release();
+// Tipo genérico <T>: aceita qualquer tipo de retorno mantendo a tipagem do TypeScript
+  async runExclusive<T>(
+    operation: () => T | Promise<T>
+  ): Promise<T> {
+    const release = await this.acquire(); // 1. Tranca o mutex antes de rodar
+    try {
+      return await operation(); // 2. Executa a região crítica protegida
+    } finally {
+      release(); // 3. Destranca SEMPRE no final, mesmo se der erro no try (evita travamento eterno)
+    }
   }
-}
 ```
 
 **Explicação**
@@ -133,10 +141,12 @@ O `try` executa a operação protegida. O `finally` libera o mutex independentem
 ### 3.3 Funções auxiliares
 
 ```typescript
+// Pausa só esta tarefa por X milissegundos sem bloquear o resto do programa
 export function sleep(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
+// Sorteia um tempo inteiro entre min e max para variar a ordem das tarefas a cada execução
 export function randomBetween(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -162,10 +172,14 @@ Arquivo: `src/problems/diningPhilosophers.ts`
 import { Semaphore, sleep, randomBetween } from "../core/synchronization.js";
 
 export async function runDiningPhilosophers(): Promise<void> {
-  const total = 5;
-  const mealsPerPhilosopher = 2;
+  const total = 5; // 5 filósofos na mesa
+  const mealsPerPhilosopher = 2; // Cada um vai comer 2 vezes
+
+  // Cria 5 semáforos de 1 permissão (cada garfo só pode ser usado por 1 filósofo por vez)
   const forks = Array.from({ length: total }, () => new Semaphore(1));
-  // No máximo N-1 filósofos tentam pegar garfos simultaneamente: evita espera circular.
+
+  // ANTI-DEADLOCK: sala com N-1 (4) permissões.
+  // Impede os 5 de pegarem 1 garfo cada ao mesmo tempo (quebra a espera circular).
   const room = new Semaphore(total - 1);
 ```
 
@@ -183,15 +197,19 @@ O semáforo `room` começa com quatro permissões (`total - 1`). Ele limita a qu
 
 ```typescript
 console.log("\n=== JANTAR DOS FILÓSOFOS ===");
-await Promise.all(Array.from({ length: total }, async (_, id) => {
-  const left = id;
-  const right = (id + 1) % total;
-  for (let meal = 1; meal <= mealsPerPhilosopher; meal += 1) {
-    console.log(`Filósofo ${id + 1} está pensando.`);
-    await sleep(randomBetween(80, 220));
-    await room.acquire();
-    await forks[left]!.acquire();
-    await forks[right]!.acquire();
+
+  // Promise.all cria as 5 tarefas assíncronas ao mesmo tempo e espera todas acabarem
+  await Promise.all(Array.from({ length: total }, async (_, id) => {
+    const left = id; // Garfo da esquerda
+    const right = (id + 1) % total; // Garfo da direita (% fecha o círculo: filósofo 4 pega garfo 0)
+
+    for (let meal = 1; meal <= mealsPerPhilosopher; meal += 1) {
+      console.log(`Filósofo ${id + 1} está pensando.`);
+      await sleep(randomBetween(80, 220)); // Tempo pensando
+
+      await room.acquire(); // Pede permissão para entrar na sala (máx. 4)
+      await forks[left]!.acquire(); // Pega garfo da esquerda (! garante ao TS que não é undefined)
+      await forks[right]!.acquire(); // Pega garfo da direita
 ```
 
 **Explicação**
@@ -208,14 +226,17 @@ Em seguida, o filósofo adquire uma permissão de `room` e depois adquire os doi
 
 ```typescript
 console.log(`Filósofo ${id + 1} começou a comer (${meal}/${mealsPerPhilosopher}).`);
-await sleep(randomBetween(80, 180));
-console.log(`Filósofo ${id + 1} terminou de comer.`);
-forks[right]!.release();
-forks[left]!.release();
-room.release();
-  }
-}));
-console.log("Todos os filósofos terminaram sem deadlock.\n");
+      await sleep(randomBetween(80, 180)); // Tempo comendo
+      console.log(`Filósofo ${id + 1} terminou de comer.`);
+
+      forks[right]!.release(); // Solta garfo da direita
+      forks[left]!.release(); // Solta garfo da esquerda
+      room.release(); // Libera vaga na sala para outro filósofo tentar
+    }
+  }));
+
+  console.log("Todos os filósofos terminaram sem deadlock.\n");
+}
 ```
 
 **Explicação**
@@ -236,15 +257,15 @@ Arquivo: `src/problems/producerConsumer.ts`
 import { Mutex, Semaphore, sleep, randomBetween } from "../core/synchronization.js";
 
 export async function runProducerConsumer(): Promise<void> {
-  const capacity = 4;
-  const totalItems = 10;
-  const buffer: number[] = [];
-  const mutex = new Mutex();
-  const empty = new Semaphore(capacity);
-  const full = new Semaphore(0);
-  let nextItem = 1;
-  let consumed = 0;
-  const stop = -1;
+  const capacity = 4; // Tamanho máximo da caixa (buffer)
+  const totalItems = 10; // Total de itens que o produtor vai fabricar
+  const buffer: number[] = []; // Lista compartilhada
+  const mutex = new Mutex(); // Cadeado para ninguém mexer no array ao mesmo tempo
+  const empty = new Semaphore(capacity); // Começa com 4 vagas livres (controla o produtor)
+  const full = new Semaphore(0); // Começa com 0 itens prontos (controla os consumidores)
+  let nextItem = 1; // Próximo número a ser produzido
+  let consumed = 0; // Contador de itens válidos consumidos
+  const stop = -1; // Marcador especial para mandar os consumidores pararem
 ```
 
 **Explicação**
@@ -258,17 +279,20 @@ O mutex protege as operações que modificam o buffer. `nextItem` guarda o próx
 ### Rotina do produtor
 
 ```typescript
-const producer = async (): Promise<void> => {
-  for (let i = 0; i < totalItems; i += 1) {
-    await empty.acquire();
-    const item = nextItem++;
-    await mutex.runExclusive(() => {
-      buffer.push(item);
-      console.log(`Produtor colocou ${item}. Buffer: [${buffer.join(", ")}]`);
-    });
-    full.release();
-    await sleep(randomBetween(35, 100));
-  }
+// ROTINA DO PRODUTOR
+  const producer = async (): Promise<void> => {
+    for (let i = 0; i < totalItems; i += 1) {
+      await empty.acquire(); // Espera ter vaga livre no buffer (se tiver 4 itens, pausa aqui)
+      const item = nextItem++; // Pega o número atual e já soma +1 para o próximo
+
+      await mutex.runExclusive(() => {
+        buffer.push(item); // Coloca no buffer com exclusão mútua
+        console.log(`Produtor colocou ${item}. Buffer: [${buffer.join(", ")}]`);
+      });
+
+      full.release(); // Avisa aos consumidores que existe +1 item pronto
+      await sleep(randomBetween(35, 100)); // Pausa aleatória entre produções
+    }
 ```
 
 **Explicação**
@@ -282,13 +306,13 @@ A inserção é feita dentro de `mutex.runExclusive()`, protegendo o buffer dura
 ### Sinais de encerramento
 
 ```typescript
-// Marcadores de encerramento permitem que todos os consumidores terminem sem bloqueio.
-for (let i = 0; i < 2; i += 1) {
-  await empty.acquire();
-  await mutex.runExclusive(() => buffer.push(stop));
-  full.release();
-}
-};
+// ENCERRAMENTO: envia 2 marcadores (-1), um para cada consumidor sair do loop
+    for (let i = 0; i < 2; i += 1) {
+      await empty.acquire();
+      await mutex.runExclusive(() => buffer.push(stop));
+      full.release();
+    }
+  };
 ```
 
 **Explicação**
@@ -300,26 +324,30 @@ A inserção também respeita a capacidade do buffer: o produtor adquire `empty`
 ### Rotina dos consumidores
 
 ```typescript
-const consumer = async (id: number): Promise<void> => {
-  while (true) {
-    await full.acquire();
-    const item = await mutex.runExclusive(() => {
-      const value = buffer.shift();
-      if (value === undefined)
-        throw new Error("Invariante violada: buffer vazio após adquirir item.");
-      if (value !== stop) {
-        consumed += 1;
-        console.log(
-          `Consumidor ${id} retirou ${value}. Buffer: [${buffer.join(", ")}]`,
-        );
-      }
-      return value;
-    });
-    empty.release();
-    if (item === stop) break;
-    await sleep(randomBetween(50, 130));
-  }
-};
+// ROTINA DOS CONSUMIDORES (1 e 2)
+  const consumer = async (id: number): Promise<void> => {
+    while (true) {
+      await full.acquire(); // Espera ter item pronto (se buffer vazio, pausa aqui)
+
+      const item = await mutex.runExclusive(() => {
+        const value = buffer.shift(); // Tira o primeiro item da fila com exclusão mútua
+        if (value === undefined)
+          throw new Error("Invariante violada: buffer vazio após adquirir item.");
+
+        if (value !== stop) { // Só conta e imprime se não for o marcador -1
+          consumed += 1;
+          console.log(
+            `Consumidor ${id} retirou ${value}. Buffer: [${buffer.join(", ")}]`,
+          );
+        }
+        return value;
+      });
+
+      empty.release(); // Avisa ao produtor que liberou +1 espaço no buffer
+      if (item === stop) break; // Se retirou -1, encerra o while(true) e finaliza
+      await sleep(randomBetween(50, 130)); // Pausa aleatória entre consumos
+    }
+  };
 ```
 
 **Explicação**
@@ -335,11 +363,12 @@ Quando o consumidor retira o marcador `-1`, o `break` encerra seu laço. Caso te
 ### Inicialização e finalização
 
 ```typescript
-// Dois consumidores recebem um marcador de encerramento cada.
-await Promise.all([producer(), consumer(1), consumer(2)]);
-console.log(
-  `Consumo finalizado: ${consumed} itens processados; buffer com ${buffer.length} item(ns).\n`,
-);
+// Roda produtor e os 2 consumidores juntos e espera todos terminarem
+  await Promise.all([producer(), consumer(1), consumer(2)]);
+  console.log(
+    `Consumo finalizado: ${consumed} itens processados; buffer com ${buffer.length} item(ns).\n`,
+  );
+}
 ```
 
 **Explicação**
